@@ -4,13 +4,24 @@
 
 `JK BMS → Bluetooth → Mac с Volt (позже ESP32) → сервер → сайт`
 
+**Макет:** https://167899.github.io/volt-online/ — данные придуманы, сервера там нет.
+
+## Приложение Volt для Mac
+[Скачать VOLT-v25-mac.zip](https://github.com/167899/volt-online/raw/main/downloads/VOLT-v25-mac.zip) — для Mac с процессором Apple (M1 и новее). Распакуйте и перенесите VOLT в «Программы».
+
+Приложение не подписано сертификатом Apple, поэтому при первом запуске macOS его остановит. Откройте «Системные настройки → Конфиденциальность и безопасность» и нажмите «Всё равно открыть». Затем разрешите Bluetooth.
+
+Данные на сайт приложение отправляет только после настройки через `bin/setup.php`.
+
 ## Где что лежит
 - `public/` — корень сайта; `src/` — сервер на PHP; `private/` — пароль, ключ и база (создаётся сама, в git не попадает)
-- `mac/` — исходники Volt v25 и `build.sh`; `mac/backup/` — копия v24
+- `mac/` — исходники Volt v25 и `build.sh`; `downloads/` — готовое приложение
 - `dev/` — макет с придуманными данными; `tests/api.php` — проверка сервера
 
 ## Команды (из этой папки)
 - Макет: `/Applications/MAMP/bin/php/php8.1.31/bin/php -S 127.0.0.1:4195 -t public dev/router.php`, открыть http://127.0.0.1:4195
+- Собрать Volt: `sh mac/build.sh`
+- Обновить макет на GitHub Pages: `sh bin/publish-demo.sh`
 - Проверка сервера: `/Applications/MAMP/bin/php/php8.1.31/bin/php tests/api.php`
 - Пароль и ключ: `php bin/setup.php https://voltstation.pp.ua`, затем перезапустить Volt
 
