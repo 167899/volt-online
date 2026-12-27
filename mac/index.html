@@ -1,0 +1,422 @@
+<!doctype html><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><style>
+*{box-sizing:border-box}body{--a:#26f6d5;--y:#ffc04b;margin:0;color:#f5faff;background:radial-gradient(ellipse at center,#092031,#030c15 77%);font:500 2vw -apple-system,Arial;user-select:none}header,nav,.row,.flex{display:flex;align-items:center;justify-content:space-between}header,nav{background:#081523;height:11vh;padding:0 3vw;border-bottom:1px solid #294051}button,select{cursor:pointer;background:#123044;color:var(--a);font:inherit;border:0;padding:1vw 1.6vw;border-radius:1vw}button:hover{background:#204459}strong{font-size:3.4vw;font-weight:950;font-style:italic;letter-spacing:-.15vw}em,.on{color:var(--a)}#title{font-size:2.6vw}main{height:74vh;padding:2vw 4vw;overflow:auto;text-align:center}nav{height:15vh;padding:0;border-top:1px solid #294051}nav button{height:100%;width:25%;background:none;border-radius:0;color:#9cb0c2;border-top:3px solid transparent}nav .on{border-color:var(--a);background:#0c2633}svg{display:block;margin:auto}nav svg{height:5vh;margin-bottom:.5vw}.flex{height:84%}.side{width:25%;color:var(--a);font-weight:650}.side:last-child{color:var(--y)}.side b{display:block;font-size:4vw;color:white;margin-top:1vw}.ring{width:35vw;height:35vw;display:grid;place-content:center;position:relative;border-radius:50%;box-shadow:0 0 4vw #0edbbe14}.ring:before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--tone) 0 var(--pct),#51baff var(--pct) var(--sweep,var(--pct)),#183343 0);mask:radial-gradient(closest-side,transparent 86%,black 87%) intersect,repeating-conic-gradient(black 0 4.7deg,transparent 4.8deg 6deg)}.ring b{font-size:8vw;letter-spacing:-.45vw}.row{padding:1.45vw 0;border-bottom:1px solid #213948;gap:1vw}.row b{color:var(--a)}small{font-size:1.65vw;color:#a0b8c9}.cell{background:#0d2636;padding:1.4vw .5vw;border-radius:1vw}.cell b{display:block;font-size:2.9vw;margin:.8vw 0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1vw;margin:1.5vw 0}input{accent-color:var(--a);width:48%}dialog{color:white;width:77%;background:#0c2030;border:1px solid #325164;border-radius:2vw;padding:3vw}dialog::backdrop{background:#000b}#devices button{display:block;width:100%;margin:.8vw 0}#msg{color:var(--y)}p{line-height:1.45}#connect{font-size:1.75vw}#plot{width:100%;height:auto;aspect-ratio:4;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}button:active{transform:scale(.98)}
+
+.pack{font-weight:700;font-variant-numeric:tabular-nums}
+.metrics,.balance,.thermal{display:flex;justify-content:space-around;align-items:center}
+.metrics{font-size:5.1vw;line-height:6vw;letter-spacing:-.15vw}
+.banks{display:grid;grid-template-columns:repeat(4,1fr);margin:4.2vw 0 1.6vw;gap:3vw 0;font-size:3.4vw}
+.jar{margin:0 auto 1vw;position:relative;width:11.4vw;height:15.4vw;border:.54vw solid #08f2d1;border-radius:1.6vw;background:#03131e;box-shadow:0 0 2.4vw #00e8c22a;display:grid;place-items:center}
+.jar:before{content:"";position:absolute;top:-1.83vw;background:#08f2d1;width:4.6vw;height:1.4vw;border-radius:.6vw .6vw 0 0}
+.jar i{position:absolute;inset:auto 0 0;height:var(--soc);background:linear-gradient(#09f5d9,#04dcb9);border-radius:0 0 1vw 1vw}
+.jar b{position:relative;color:white;font-size:3.3vw;letter-spacing:-.1vw}
+.jar b:after{content:attr(data-s);position:absolute;inset:0;color:#001725;clip-path:inset(var(--clip) 0 0)}
+.balance{font-size:3.35vw;padding-bottom:1.8vw;border-bottom:1px solid #698395}
+.balance span+span{color:var(--y);border-left:1px solid #698395;padding-left:4vw}
+.thermal{font-size:2.75vw;padding:2vw 0 3.4vw}
+.thermal span+span{border-left:1px solid #698395;padding-left:3vw}
+
+body{--metric:4vw;--value:3vw;--label:2vw;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;font-size:var(--label);font-variant-numeric:tabular-nums}
+.metrics,.side b{font-size:var(--metric);font-weight:700;letter-spacing:normal}
+.banks,.jar b{font-size:var(--value);font-weight:700;letter-spacing:normal}
+.balance,.thermal,.row,.side,nav button{font-size:var(--label);font-weight:600}
+.balance,.thermal{line-height:1.55}
+header{display:grid;grid-template-columns:1fr auto 1fr}
+#connect{justify-self:end;display:flex;align-items:center;gap:1vw;font-size:1.65vw;padding:.8vw 1.1vw;font-weight:600;font-variant-numeric:tabular-nums}
+#connect svg{height:3vw;width:auto;margin:0}
+.lowest .reading{color:#ffa895}
+.lowest .jar{border-color:#ffa895;box-shadow:0 0 1em #ff907630}
+.lowest .jar:before{background:#ffa895}
+.lowest .jar i{background:linear-gradient(#ffb5a2,#f99381)}
+header{display:grid;grid-template-columns:1fr auto 1fr}
+.status,.flow{display:flex;align-items:center;gap:.75em}
+.status{justify-self:end;white-space:nowrap}
+#clock{font-weight:650;font-size:1.15em;font-variant-numeric:tabular-nums}
+.flow{justify-content:center;gap:.4em;height:1.9em}
+.flow svg{width:1.8em;height:1.8em;margin:0;flex:none}
+@keyframes riseCharge{
+ 0%,8%{height:0;opacity:1}
+ 76%,86%{height:calc(100% - var(--soc));opacity:1}
+ 100%{height:calc(100% - var(--soc));opacity:0}
+}
+.rising .jar{isolation:isolate}
+.rising .jar:after{content:"";position:absolute;z-index:-1;bottom:var(--soc);width:100%;left:0;background:linear-gradient(#80dfff,#45afff);clip-path:inset(0 round .8vw .8vw 0 0);animation:riseCharge 2.4s ease-in-out var(--phase) infinite}
+.rising .lowest .jar:after{background:linear-gradient(#ffdfad,#ffba81)}
+.rising .jar b{text-shadow:0 1px 3px #03131e}
+.rising .jar b:after{text-shadow:none}
+.side:last-child{position:relative}
+.engineLamp{position:absolute;bottom:calc(100% + 4vw);left:50%;transform:translateX(-50%);width:6.4vw;max-width:31%;height:auto;color:#ffbf38;filter:drop-shadow(0 0 4px #ffb52055)}
+.testLabel{white-space:nowrap;font-size:1.48vw;position:absolute;bottom:calc(100% + 1.3vw);left:0;width:100%;color:#ffbf38}
+@keyframes spinFan{to{transform:rotate(360deg)}}
+#cooling{color:var(--a);filter:drop-shadow(0 0 3px #20eacf70)}
+#cooling svg{width:1.75em;height:1.75em;animation:spinFan 2s linear infinite}
+@media(prefers-reduced-motion:reduce){#cooling svg{animation:none}}
+#view:has(.meter){padding:1.3em 2em .5em;padding-top:.7em}
+.flex:has(+.readings){height:15.8em}
+.flex .ring{width:15em;height:15em}
+.flex .ring b{font-size:3.5em}
+.readings{line-height:1.6em}
+.meter{display:grid;grid-template-columns:24% 1fr;gap:1em;align-items:center;text-align:left;border-top:1px solid #284556;margin-top:.48em;padding-top:.56em}
+.meter b{display:block;color:var(--zone);font-size:1.24em}
+.meter small{font-size:.8em}
+.rail{position:relative;height:.68em;border-radius:.15em;background:#1a3445;margin-bottom:1.15em}
+.rail:before,.rail:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(to right,var(--a) 0 69.23%,#ffc04b 69.23% 84.615%,#ff635e 84.615%);opacity:.18}
+.rail:after{opacity:1;clip-path:inset(0 var(--rest) 0 0)}
+.rail span{position:absolute;top:1.1em;transform:translateX(-50%);color:#acc2cf;font-size:.77em;white-space:nowrap}
+.rail span:first-child{transform:none}
+.rail span:last-child{transform:translateX(-100%)}
+.rail span:nth-child(2),.rail span:nth-child(3){color:#ffcd75}
+.rail span:last-child{color:#ff908c}
+.rail i{position:absolute;left:calc(100% - var(--rest));width:2px;top:-.14em;height:.96em;background:white;z-index:1}
+.skins{display:flex;gap:.5em;padding:.7em 0;border-bottom:1px solid #294051}
+.skins button{flex:1;padding:.65em 0;font-weight:600;color:#b9cede}
+.skins button[aria-pressed=true]{background:var(--a);color:#04232a}
+#view:has(.dashboard){padding:.5em 1.25em;overflow:visible;position:relative}
+body:has(.dashboard) nav button span{display:none}
+body:has(.dashboard) nav svg{margin:0 auto;height:2.1em}
+body:has(.faultStrip) #title{visibility:hidden}
+.dashboard{height:100%;display:grid;align-items:center;grid-template-columns:1fr 1fr;gap:1.4em;font-weight:650}
+.dashboard .ring{width:22em;height:22em;justify-self:center;align-content:center;justify-items:center;line-height:1.15}
+.dashboard .ring b{font-size:5.45em;line-height:1.04;letter-spacing:-.055em;padding-right:.05em}
+.dashboard .ring small{font-size:1.22em;color:#b5cbd8;margin-top:.5em}
+.eta{font-size:1.45em;min-height:1em;margin:.12em 0}
+.remain{color:var(--a);font-size:1.26em;margin-top:.32em}
+.direction{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:.65em;text-align:left}
+.direction svg{width:4em;height:4em;grid-row:span 2}
+.direction span{font-size:1.65em}
+.direction strong{font-size:3.15em;color:white;font-weight:750;letter-spacing:-.04em;font-style:normal;white-space:nowrap;line-height:1.15}
+.details{display:grid;align-content:space-evenly;height:100%;min-width:0}
+.loadBlock>div:first-child,.datum,.numbers{display:flex;justify-content:space-between;align-items:center}
+.loadBlock>div:first-child,.datum{font-size:1.34em}
+.loadBlock,.skin2 .numbers{border-top:1px solid #305062;padding-top:1.4em}
+.loadBlock b,.datum b{font-size:1.15em}
+.loadTrack{width:100%;height:1em;background:linear-gradient(90deg,#193344 69.23%,#785d26 69.23% 84.615%,#8e3540 84.615%);border-radius:.3em;overflow:hidden;margin-top:.7em}
+.loadTrack i{display:block;height:100%;background:linear-gradient(90deg,var(--a) 69.23%,#ffc04b 69.23% 84.615%,#ff635e 84.615%);background-size:var(--track,100%) 100%}
+.numbers{font-size:1.4em;white-space:nowrap}
+.skin3 .direction{display:flex;gap:.35em;margin:.6em 0 .25em}
+.skin3 .direction svg{width:1.6em;height:1.6em}
+.skin3 .direction span,.skin3 .direction strong{font-size:1.25em}
+.skin3 .datum span{color:#b6d1dd}
+.skin1{grid-template-columns:1fr;grid-template-rows:18.7em 2.5em 1.5em;gap:.22em}
+.centered{display:grid;align-items:center;grid-template-columns:1fr 19em 1fr}
+.centered .ring{width:18.6em;height:18.6em}
+.centered .ring b{font-size:4.4em}
+.centered .ring small,.centered .remain{font-size:1.1em}
+.centered .direction{display:flex;flex-direction:column;gap:.35em}
+.centered .direction strong{font-size:2.7em}
+.skin1 .numbers{justify-content:center;gap:2em}
+.skin1 .loadTrack{margin:0;height:.8em}
+.faultStrip{position:absolute;top:-3.66em;left:24%;width:36%;height:3.66em;display:flex;align-items:center;justify-content:center;gap:.45em;color:var(--y);white-space:nowrap;pointer-events:none}
+.faultStrip .engineLamp,.faultStrip .testLabel{position:static;transform:none;margin:0;width:auto;font-size:1em;color:inherit}
+.faultStrip .engineLamp{height:1.7em}
+.invSet{text-align:left;padding-bottom:1em;border-bottom:1px solid #284556}
+.invSet button[aria-pressed=true]{background:var(--a);color:#04232a}
+#previewInv{color:var(--a);font-weight:650;margin:.7em 0}
+.adjust{display:grid;grid-template-columns:30% 48% 22%;align-items:center;height:2.3em}
+.adjust input{width:100%;margin:0}
+.adjust output{text-align:right;color:var(--y);font-weight:650}
+.invHelp{display:flex;align-items:center;gap:1em;margin-top:.65em}
+.invSet small{line-height:1.35}
+.centered .direction strong{font-size:2.36em}
+.loadBlock>div:first-child{font-size:1.19em}
+.loadBlock b,.meter b{white-space:nowrap}
+.meter b{font-size:1.09em}
+</style>
+<header><strong><em>ϟ</em> VOLT</strong><b id="title"></b><div class="status"><span id="cooling" hidden title="Вентилятор включён" role="img" aria-label="Вентилятор включён"><svg viewBox="0 0 36 36" fill="currentColor"><circle cx="18" cy="18" r="3"/><path transform="rotate(0 18 18)" d="M15 15C8 6 19 0 25 4Q29 8 23 10Q19 11 19 14Z"/><path transform="rotate(90 18 18)" d="M15 15C8 6 19 0 25 4Q29 8 23 10Q19 11 19 14Z"/><path transform="rotate(180 18 18)" d="M15 15C8 6 19 0 25 4Q29 8 23 10Q19 11 19 14Z"/><path transform="rotate(270 18 18)" d="M15 15C8 6 19 0 25 4Q29 8 23 10Q19 11 19 14Z"/></svg></span><button id="connect" onclick="panel()">ДЕМО · Bluetooth ↗</button><time id="clock" title="Местное время Mac"></time></div></header>
+<main id="view"></main><nav id="tabs"></nav>
+<dialog id="dialog"><div class="row"><b>Bluetooth · JK BMS</b><button onclick="closePanel()">Закрыть</button></div><p id="msg"></p><div id="devices"></div><p><small>Выбери свою плату. Если её нет в списке, отключи приложение JK на телефоне и повтори поиск. Только чтение данных.</small></p><div class="row"><button onclick="scan()">Искать снова</button><button onclick="demo()">Вернуться в демо</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id),names=['Главная','Батарея','Статистика','Настройки'],paths=['M3 10L12 3 21 10V21H15V14H9V21H3Z','M2 6H20V18H2ZM22 10V14M6 10V14M10 10V14M14 10V14','M3 21V14H7V21ZM10 21V9H14V21ZM17 21V3H21V21Z','M3 6H8M12 6H21M3 18H12M16 18H21M8 3H12V9H8ZM12 15H16V21H12Z']
+$('tabs').innerHTML=names.map((n,i)=>'<button aria-label="'+n+'" title="'+n+'" onclick="go('+i+')"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg><span>'+n+'</span></button>').join('')
+let page=0,mode='demo',buf=[],data,model='',history=[],last=0,plus=0,minus=0,peak=0,watts=-330,soc=78,brightness=100,unit=0,wait=0
+const send=s=>window.webkit.messageHandlers.ble.postMessage(s),f=(v,n=1)=>v.toFixed(n).replace('.',','),row=(a,b)=>'<div class="row">'+a+'<b>'+b+'</b></div>',duration=h=>Math.floor(h)+' ч '+String(Math.floor(h*60)%60).padStart(2,'0')+' мин',yn=x=>x?'вкл':'выкл'
+function reset(){lampTestEnd=0;rssi=seen=0;history=[];last=plus=minus=peak=0;data=null;buf=[];model=''}
+function sample(d){if(mode==="live"){send({soc:d.s,power:d.v*d.i});send({snapshot:JSON.stringify({...d,acWatts:acReading(d).w})})}let t=Date.now(),p=d.v*d.i,dt=(t-last)/3600000
+if(last&&dt<.003){plus+=Math.max(p,0)*dt;minus+=Math.max(-p,0)*dt}
+peak=Math.max(peak,Math.abs(p));last=t;data=d
+if(!history.length||t-history.at(-1).t>=900){history.push({t,p});if(history.length>180)history.shift()}
+if(page!==3)draw();else if($('previewInv'))$('previewInv').textContent=previewInv()}
+let manualLoad=300
+const invDefaults={source:0,eff:91,idle:1.23,trim:0}
+let inv={...invDefaults}
+try{
+ const saved=globalThis.voltInv??JSON.parse(localStorage.getItem('voltInv'))
+ if(saved&&[0,1].includes(saved.source)&&saved.eff>=50&&saved.eff<=100&&saved.idle>=0&&saved.idle<=10&&Math.abs(saved.trim)<=200&&Object.keys(inv).every(k=>Number.isFinite(saved[k])))inv=saved
+}catch{}
+function storeInv(){
+ try{localStorage.setItem('voltInv',JSON.stringify(inv))}catch{}
+ if(globalThis.webkit?.messageHandlers?.ble)send({inverter:JSON.stringify(inv)})
+}
+function acReading(d){
+ const measured=inv.source===1
+ if(!d)return {w:null,text:'—',note:'Ожидание данных'}
+ if(measured){
+ const valid=Number.isFinite(d.acWatts)&&d.acWatts>=0
+ return valid?{w:d.acWatts,text:d.acWatts+' Вт',note:mode==='demo'?'Имитация датчика':'Измерено'}:{w:null,text:'—',note:'Нет данных датчика AC'}
+ }
+ if(d.i>-.1)return {w:null,text:'—',note:'Нет разряда батареи'}
+ const dc=-d.v*d.i
+ const raw=Math.max(0,(-d.i-inv.idle)*d.v*inv.eff/100)
+ const w=Math.round(Math.max(0,Math.min(dc,raw>0?raw+inv.trim:0)))
+ return {w,text:'≈ '+w+' Вт',note:'Расчёт по BMS'}
+}
+function changeInv(n){
+ if(n===-1)inv={...invDefaults}
+ else inv.source=n
+ storeInv();draw()
+}
+function previewInv(){
+ const result=acReading(data)
+ return (mode==='demo'?'Демо · ':'')+result.note+'　'+result.text
+}
+function tune(el){
+ const key=el.name
+ inv[key]=Number(el.value)
+ $('val-'+key).textContent=invLabel(key)
+ $('previewInv').textContent=previewInv()
+ storeInv()
+}
+function invLabel(k){
+ return k==='idle'?f(inv.idle,2)+' А':k==='eff'?inv.eff+' %':(inv.trim>0?'+':'')+inv.trim+' Вт'
+}
+function adjustPower(k,title,min,max,step){
+ return `<label class="adjust">${title}<input type="range" name="${k}" min="${min}" max="${max}" step="${step}" value="${inv[k]}" oninput="tune(this)"><output id="val-${k}">${invLabel(k)}</output></label>`
+}
+function invSettings(){
+ return `<section class="invSet"><div class="row">Инвертор <div>${['Расчётный','Измерительный'].map((s,i)=>'<button aria-pressed="'+(inv.source===i)+'" onclick="changeInv('+i+')">'+s+'</button>').join(' ')}</div></div>
+ <div id="previewInv">${previewInv()}</div>
+ ${inv.source?'<small>Для измерений нужен подключённый датчик на выходе инвертора. В демо его показания имитируются.</small>':
+ adjustPower('trim','Поправка мощности',-200,200,1)+adjustPower('eff','КПД под нагрузкой',50,100,1)+adjustPower('idle','Холостой ход',0,10,.01)+
+ '<div class="invHelp"><small>Сверяй с ваттметром при стабильной нагрузке, без зарядки и других потребителей DC. При совместной работе оценка неточна.</small><button onclick="changeInv(-1)">Сбросить</button></div>'}
+ </section>`
+}
+function meter(d){
+ const reading=acReading(d),w=reading.w,ac=w!==null
+ if(!ac)return '<section class="meter" style="--zone:#adbed1"><div>Инвертор</div><small>'+reading.note+'</small></section>'
+ const zone=w>1100?'#ff635e':w>900?'#ffc04b':'var(--a)'
+ const caption=ac?(w>1100?'Перегруз':w>900?'Высокая нагрузка':'Инвертор AC'):'Батарея DC'
+ return `<section class="meter" style="--zone:${zone};--rest:${Math.max(0,100-w/13)}%" title="${reading.note}"><div><small>${caption}</small><b>${reading.text}</b></div><div class="rail"><span style="left:0">0</span><span style="left:69.23%">900</span><span style="left:84.615%">1100</span><span style="left:100%">1300 Вт</span><i></i></div></section>`
+}
+let autoDemo=true,demoStart=performance.now()
+function scenario(w){
+ if(mode!=='demo')return
+ autoDemo=w===null
+ if(autoDemo)demoStart=performance.now()
+ else watts=w
+ fake();draw()
+}
+let flowDemo=-1,flowStart=performance.now()
+function pickFlow(n){
+ if(mode!=='demo')return
+ flowDemo=n;flowStart=performance.now();fake()
+}
+function flowSample(){
+ const phase=flowDemo<0?Math.floor((performance.now()-flowStart)/6500)%3:flowDemo
+ const c=[[3462,3430,3482,3455],[3500,3489,3491,3474],[3434,3428,3435,3430]][phase]
+ const s=[98,99,100][phase]
+ sample({flowPhase:phase,v:c.reduce((a,b)=>a+b)/1000,i:[5,3,0][phase],s,cap:144,left:144*s/100,c,r:[.4,.5,.4,.5],temp:[26,25,31],cycles:18,bal:phase===2?0:1,ba:[.92,.78,0][phase],err:phase===2?16:0,chg:phase===2?0:1,dis:1,run:989870,through:2480})
+}
+function flowControls(){
+ return '<div class="demo23">'+['Авто','3 → 2','1 → 4','Покой'].map((x,i)=>'<button aria-pressed="'+(flowDemo===i-1)+'" onclick="pickFlow('+(i-1)+')">'+x+'</button>').join('')+'</div>'
+}
+function fake(){
+ if(mode==='demo'&&page===1&&(autoDemo||watts===500))return flowSample()
+ if(mode!=='demo')return
+ let acWatts=0,fan=false
+ if(autoDemo){
+ const phase=(performance.now()-demoStart)%36000
+ acWatts=phase<4000?300:phase<8000?840:phase<13000?1020:phase<16000?1180:phase<18000?1370:0
+ fan=phase>=4000&&phase<23000
+ watts=phase<18000?-acWatts/.91:500
+ soc=78-Math.floor(Math.min(phase,36000-phase)/3000)
+ }
+ if(!autoDemo&&watts<0){acWatts=manualLoad;fan=acWatts>=700}
+ const target=!autoDemo&&watts<0?-manualLoad/.91:watts
+ let v=13.2,i=target<0?target/v-1.23:(target?target+Math.sin(Date.now()/2600)*6:0)/v
+sample({acWatts,fan,v,i,s:soc,cap:144,left:144*soc/100,c:[3301,3298,3302,3299],r:[.4,.5,.4,.5],temp:[26,25,31],cycles:18,bal:0,ba:0,err:0,chg:1,dis:1,run:989870,through:2480})}
+function demo(){send('stop');reset();mode='demo';autoDemo=true;demoStart=performance.now();$('dialog').close();antenna();go(1);fake()}
+function go(i){const prev=page;page=i;if(mode==='demo'&&(i===1||prev===1)){flowStart=performance.now();flowDemo=-1;fake()}$('title').textContent=names[i];[...$('tabs').children].forEach((b,k)=>b.className=k===i?'on':'');$('view').scrollTop=0;draw()}
+function tick(){
+const now=new Date()
+$('clock').textContent=[now.getHours(),now.getMinutes()].map(n=>String(n).padStart(2,'0')).join(':')
+}
+tick();setInterval(tick,1000)
+let lampTestEnd=0
+function testLamp(){
+ if(mode!=='demo')return
+ lampTestEnd=performance.now()+20000
+ go(0)
+}
+let demoFault='',previousFault=''
+function refreshFault(){if(mode==="demo"&&page===1&&data?.flowPhase!==undefined){demoFault="";return}
+ const now=performance.now(),phase=(now-demoStart)%60000
+ if(mode!=='demo'||!(now<lampTestEnd||(autoDemo&&phase>=10000&&phase<30000))){demoFault='';return}
+ if(!demoFault){
+ const choices=['Перегрев BMS','Перегрев ячеек','Обрыв датчика температуры','Низкое напряжение группы','Перегрузка по току','Обрыв балансировочного провода'].filter(x=>x!==previousFault)
+ previousFault=demoFault=choices[Math.floor(Math.random()*choices.length)]
+ }
+}
+const faultTitles={'Перегрев BMS':'Перегрев BMS','Перегрев ячеек':'Перегрев ячеек','Обрыв датчика температуры':'Обрыв датчика','Низкое напряжение группы':'Низкое напряжение','Перегрузка по току':'Перегрузка по току','Обрыв балансировочного провода':'Обрыв провода'}
+function notices(mask,short=false){
+const names='Сопротивление проводов|Перегрев MOSFET|Проверьте число ячеек||Батарея полностью заряжена|Перенапряжение батареи|Превышен ток заряда|КЗ при заряде|Перегрев при заряде|Холодно для заряда|Нет связи с сопроцессором|Низкое напряжение ячейки|Низкое напряжение батареи|Превышен ток разряда|КЗ при разряде|Перегрев при разряде|Сбой MOSFET заряда|Сбой MOSFET разряда|GPS отключён|Смените пароль настроек|Разряд не включился|Перегрев батареи|Сбой термодатчика|Сбой модуля PL|Защита от КЗ не сброшена|Ток разряда выше порога II|Ток разряда выше порога III|Холодно для разряда|Блокировка GPS'.split('|')
+const list=[]
+for(let i=0;i<32;i++)if(i!==4&&(mask>>>i&1))list.push(names[i]||'Неизвестный сигнал JK №'+i)
+if(mask&16)list.push(short?'Полный заряд':names[4])
+return short&&list.length>1?list[0]+' +'+(list.length-1):list.join(' · ')
+}
+function engineLamp(d){
+ const test=demoFault
+ if(!d.err&&!test)return '';if(d.err===16&&!test)return '<span style="color:#51e6ad">✓</span>'
+ const hint=test?'Демо · '+demoFault:notices(d.err)
+ return `<svg class="engineLamp" role="img" aria-label="${hint}" viewBox="0 0 64 46" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"><title>${hint}</title><path d="M19 4H37M28 4V11M3 17V35M3 26H10M10 17H16L21 11H40L45 17H50V23H54L58 17H61V37H58L54 31H50V37L45 42H24L17 35H10Z"/></svg>${test?'<small class="testLabel">'+faultTitles[demoFault]+'</small>':''}`
+}
+function flowIcon(charge){
+return '<svg aria-hidden="true" data-flow="'+(charge?'plug':'bolt')+'" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+(charge?'M10 3V11M22 3V11M5 11H27V15A11 11 0 0 1 5 15ZM16 26V30':'M19 2L5 18H15L12 30L27 13H17Z')+'"/></svg>'
+}
+let waveStart=null,waveTimer=null
+function chargeWave(){
+ const ring=document.querySelector('#view .ring')
+ if(!ring||page!==0||!data||data.i<0.1||data.s>=100){
+  clearInterval(waveTimer);waveTimer=null;waveStart=null
+  if(ring)ring.style.removeProperty('--sweep')
+  return
+ }
+ const now=performance.now()
+ if(waveStart===null)waveStart=now
+ const first=Math.floor(data.s*0.6),count=60-first
+ const step=Math.max(60,Math.min(280,1800/count))
+ const phase=(now-waveStart)%(count*step+640)
+ const lit=Math.min(count,Math.floor(phase/step))
+ const end=phase>=count*step+340||lit===0?data.s:(first+lit)*100/60
+ ring.style.setProperty('--sweep',end+'%')
+ if(waveTimer===null)waveTimer=setInterval(chargeWave,40)
+}
+let fillEpoch=null
+function bankClass(d){
+ if(d.i<0.1||d.s>=100){fillEpoch=null;return 'class="banks"'}
+ const now=performance.now()
+ if(fillEpoch===null)fillEpoch=now
+ return 'class="banks rising" style="--phase:-'+((now-fillEpoch)%2400)+'ms"'
+}
+let skin=0
+try{skin=Number(globalThis.voltSkin??localStorage.getItem('voltSkin'))}catch{}
+if(![0,1,2,3].includes(skin))skin=0
+function chooseSkin(n){
+ skin=n
+ try{localStorage.setItem('voltSkin',String(n))}catch{}
+ if(globalThis.webkit?.messageHandlers?.ble)send({skin:n})
+ go(0)
+}
+function skins(){
+ return '<div class="skins">'+['Классика','1 · По центру','2 · Слева','3 · Внутри'].map((name,i)=>`<button aria-pressed="${skin===i}" onclick="chooseSkin(${i})">${name}</button>`).join('')+'</div>'
+}
+function dashboard(d,p,t){
+ const reading=acReading(d),w=reading.w,ac=w!==null
+ const idle=Math.abs(d.i)<.1,charging=d.i>0
+ const state=idle?'Покой':charging?'Заряд':'Разряд'
+ const tone=idle?'#aabcca':charging?'var(--a)':'var(--y)'
+ const eta=idle?'':duration(Math.max(0,charging?d.cap-d.left:d.left)/Math.abs(d.i))
+ const speed=idle?'':(charging?'До заряда ≈':'Осталось ≈')
+ const icon=idle?'<svg viewBox="0 0 32 32"><path stroke="currentColor" stroke-width="5" d="M11 7V25M21 7V25"/></svg>':flowIcon(charging)
+ const flow=`<div class="direction" style="color:${tone}">${icon}<span>${state}</span><strong>${Math.round(Math.abs(p))} Вт</strong></div>`
+ const dial=`<div class="ring" style="--pct:${d.s}%;--tone:${d.s<10?'#ff5959':d.s<20?'#ffb535':'var(--a)'}"><b>${d.s}%</b>${skin===3?flow:'<small>'+speed+'</small>'}<div class="eta">${skin===3&&eta?'≈ ':''}${eta}</div><div class="remain" title="Остаточная ёмкость">${f(d.left)} А·ч</div></div>`
+ const vals=[f(d.v)+' В',f(d.i)+' А',t(d.temp[0])]
+ const numbers='<div class="numbers">'+vals.map(x=>'<span>'+x+'</span>').join('')+'</div>'
+ const zone=w>1100?'#ff635e':w>900?'var(--y)':'var(--a)'
+ const acValue=reading.text
+ const inverter=`<div class="direction" style="color:${ac?zone:'#94adbe'}"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="18" cy="18" r="16"/><path d="M6 18Q12 2 18 18T30 18"/></svg><span>Инвертор</span><strong>${acValue}</strong></div>`
+ const rail=`<div class="loadTrack" title="Нагрузка инвертора · шкала до 1300 Вт"><i style="clip-path:inset(0 ${Math.max(0,100-w/13)}% 0 0)"></i></div>`
+ const load=`<div class="loadBlock"><div><span>${ac?(w>1100?'Перегруз':w>900?'Высокая нагрузка':'Инвертор'):'Инвертор'}</span><b style="color:${ac?zone:'#92adbe'}">${ac?acValue:'—'}</b></div>${ac?rail:'<small>'+reading.note+'</small>'}</div>`
+ const rows=vals.map((x,i)=>`<div class="datum"><span>${['Напряжение','Ток','Батарея'][i]}</span><b>${x}</b></div>`).join('')
+ const alarm=engineLamp(d)
+ const warning=alarm?`<div class="faultStrip">${alarm}${d.err?'<span style="font-size:1.9vw;line-height:1.1;white-space:normal;text-align:center" title="'+notices(d.err)+'">'+notices(d.err,true)+'</span>':''}</div>`:''
+ const content=skin===1?`<div class="centered">${flow}${dial}${inverter}</div>${numbers}${ac?rail:'<small>'+reading.note+'</small>'}`:`${dial}<div class="details">${skin===2?flow+load+numbers:rows+load}</div>`
+ return `<section class="dashboard skin${skin}">${warning}${content}</section>`
+}
+function voltBalance(d){
+ const c=d.c, off=d.bal===0, take=d.bal===1, give=d.bal===2
+ const color=d.flowPhase!==undefined&&!off?"#52ee98":off?'#ffbf59':take?'#ff8373':give?'#52ee98':'#acb9ca'
+ const v=take?Math.max(...c):Math.min(...c)
+ const idx=(take||give)&&Number.isFinite(d.ba)&&Math.abs(d.ba)>0&&c.length>1&&c.every(x=>Number.isFinite(x)&&x>0)&&c.indexOf(v)===c.lastIndexOf(v)?c.indexOf(v):-1
+ const label=idx<0?'':'≈ Группа '+(idx+1)+' · '+(take?'отдаёт заряд':'получает заряд')
+ const from=c.indexOf(Math.max(...c)),to=c.indexOf(Math.min(...c))
+ const route=idx>=0&&from!==to&&from===c.lastIndexOf(c[from])&&to===c.lastIndexOf(c[to])
+ const demo=mode==='demo'&&d.flowPhase!==undefined
+ return {demo,active:i=>route&&(i===from||i===to),tone:i=>i===from?'#ff8373':'#52ee98',idx,color,label,route,from,to,state:off?'выкл':take||give?'вкл':'—'}
+}
+window.addEventListener('resize',()=>{if(page===1&&data)vbPath(voltBalance(data))});function vbPath(b){
+ if(!b||!b.route)return
+ const box=$('view')
+ if(!box.querySelectorAll)return
+ const jars=box.querySelectorAll('.banks .jar'),rail=box.querySelector('.vbRail')
+ if(!rail||!jars[b.from]||!jars[b.to])return
+ const rect=rail.getBoundingClientRect(),center=i=>{const r=jars[i].getBoundingClientRect();return r.left+r.width/2-rect.left}
+ const x=center(b.from),y=center(b.to),h=rect.height-2
+ rail.innerHTML='<svg width="100%" height="100%" aria-hidden="true"><path d="M '+x+' '+h+' V 4 H '+y+' V '+(h-4)+'" stroke="#ffda45" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="3 7" fill="none" style="animation:vbFlow .65s linear infinite;animation-delay:-'+(Date.now()%650)+'ms"/><path d="M '+(y-4)+' '+(h-6)+' l 4 6 4 -6" stroke="#ffda45" stroke-width="2" fill="none"/></svg>'
+}
+function draw(){refreshFault();
+ $('cooling').hidden=!(page===0&&data?.fan===true)
+let html='',d=data
+if(page===3){html='<div style="text-align:left;font-weight:650">Главный экран</div>'+skins()+invSettings()+row('Источник','<button onclick="panel()">'+(mode==='live'?'JK BMS · отключить':'Подключить JK BMS')+'</button>')+row('Яркость окна','<input style="width:34vw" type="range" min="35" max="100" value="'+brightness+'" oninput="brightness=this.value;document.body.style.filter=\'brightness(\'+brightness+\'%)\';$(\'percent\').textContent=brightness+\'%\'"> <span id="percent">'+brightness+'%</span>')+row('Температура','<button onclick="unit=1-unit;draw()">'+(unit?'°F':'°C')+'</button>')
+if(mode==='demo')html+=row('Сценарий демо',[null,-330,0,500].map((x,i)=>'<button style="color:'+((autoDemo?x===null:watts===x)?'#ffbf47':'')+'" onclick="scenario('+x+')">'+['Авто','Разряд','Покой','Заряд'][i]+'</button>').join(' '))+(autoDemo?'<p><small>18 с нагрузки до 1370 Вт → 18 с заряда · для ручной шкалы выбери «Разряд»</small></p><button onclick="testLamp()">Проверить Check Engine · 20 с</button>':'')+(autoDemo?'':row('Заряд батареи','<input style="width:34vw" type="range" value="'+soc+'" oninput="soc=+this.value;fake();$(\'socVal\').textContent=soc+\'%\'"> <span id="socVal">'+soc+'%</span>'))  +(!autoDemo&&watts<0?row('Инвертор AC','<input type="range" min="0" max="1400" step="10" style="width:34vw" value="'+manualLoad+'" oninput="manualLoad=+this.value;fake();document.getElementById(&quot;acVal&quot;).textContent=manualLoad+&quot; Вт&quot;"> <span id="acVal">'+manualLoad+' Вт</span>'):'')
+else html+='<p>Только мониторинг · '+model+'</p>'
+}else if(!d)html='<p>Ожидание данных JK BMS…</p>'
+else{
+let p=d.v*d.i,t=x=>x< -50||x>160?'—':f(unit?x*1.8+32:x)+' °'+(unit?'F':'C'),lo=Math.min(...d.c),hi=Math.max(...d.c)
+if(page===0)html=skin?dashboard(d,p,t):'<div class="flex"><div class="side"><div class="flow">'+(d.i>=.1?flowIcon(true):'')+'Заряд DC</div><b>'+Math.round(Math.max(0,p))+' Вт</b></div><div class="ring" style="--pct:'+d.s+'%;--tone:'+(d.s<10?'#ff5959':d.s<20?'#ffb535':'var(--a)')+'"><b>'+d.s+'%</b><small>'+(Math.abs(d.i)<.1?'Покой':d.i<0?'Осталось ≈':'До заряда ≈')+'</small>'+(Math.abs(d.i)<.1?'':duration(Math.max(0,d.i<0?d.left:d.cap-d.left)/Math.abs(d.i)))+'</div><div class="side">'+engineLamp(d)+'<div class="flow">'+(d.i<=-.1?flowIcon(false):'')+'Разряд DC</div><b>'+Math.round(Math.max(0,-p))+' Вт</b></div></div><div class="readings">'+f(d.v,2)+' В　 ·　 '+f(d.i,2)+' А　 ·　 '+t(d.temp[0])+'　 ·　 '+f(d.left)+' А·ч'+(d.err?'<span style="color:#ff7865"> · '+notices(d.err,true)+'</span>':'')+'</div>'+meter(d)
+const vb21=page===1?voltBalance(d):null; if(page===1)html='<section class="pack"><style>.demo23{display:flex;gap:1vw;justify-content:center;margin:1.1vw auto}.demo23 button{font-size:1.9vw;padding:.65vw 2vw;color:#cedceb;background:#102334;border:1px solid #284454;border-radius:1vw}.demo23 button[aria-pressed=true]{color:#26f6d5;border-color:#26f6d5}.pack .vbActive .jar:after{background:var(--vb)!important}.pack .balance span+span{padding-left:2vw}.pack .vbRail svg{display:block}@keyframes vbFlow{to{stroke-dashoffset:-10}}@media(prefers-reduced-motion:reduce){.vbRail path{animation:none!important}}.pack .vbActive .jar:before,.pack .vbActive .jar i{background:var(--vb)!important}</style><div class="metrics"><span>'+f(d.v)+' В</span><span>'+f(d.i)+' А</span><span>'+f(d.cap,d.cap%1?1:0)+' А·ч</span></div><div class="vbRail" style="height:max(19px,4vw);margin:0 0 -2vw" aria-hidden="true"></div><div '+bankClass(d)+' >'+d.c.map((v,i)=>'<div class="'+(vb21.active(i)?'vbActive':'')+'" title="'+(v===lo&&lo<hi?'Минимальное напряжение · ':'')+'Группа '+(i+1)+' · '+f(v/1000,3)+' В · заряд всей батареи '+d.s+'%"><div class="jar" style="'+(vb21.active(i)?'--vb:'+vb21.tone(i)+';border-color:var(--vb)!important;box-shadow:0 0 2vw var(--vb)!important;':'')+'--soc:'+d.s+'%;--clip:'+Math.max(0,Math.min(100,50+(50-d.s)*3.6))+'%"><i></i><b data-s="'+d.s+'%">'+d.s+'%</b></div><span class="reading">'+f(v/1000,3)+'</span></div>').join('')+'</div><div class="balance"><span>Разброс '+(hi-lo)+' мВ</span><span style="color:'+vb21.color+'!important">Балансировка '+vb21.state+'</span></div>'+(vb21.route?'<div style="font-size:2.15vw;color:#ffda45;margin-top:.6vw">'+(vb21.demo?'Демо':'Оценка по напряжениям')+' · '+(vb21.from+1)+' отдаёт → '+(vb21.to+1)+' принимает · '+f(Math.abs(d.ba),2)+' А</div>':vb21.demo?'<div style="font-size:2.15vw;color:#52ee98;margin-top:.6vw">Батарея полностью заряжена</div>':'<div aria-hidden="true" style="font-size:2.15vw;margin-top:.6vw">&nbsp;</div>')+(vb21.demo?flowControls():'')+'<div class="thermal"><span>Ячейки '+t(d.temp[0])+'</span><span>BMS '+t(d.temp[2])+'</span><span>Циклы '+d.cycles+'</span></div></section><small>Процент общий для сборки · напряжение каждой группы в В</small>'+row('Остаток '+f(d.left)+' А·ч','Ток баланса '+f(d.ba,3)+' А')+row('Датчик 2 '+t(d.temp[1]),demoFault?'<span style="color:var(--y)">Демо · '+demoFault+'</span>':(d.err?'<span style="white-space:normal;display:block;max-width:61vw;text-align:right;color:var(--y)">'+notices(d.err)+'</span>':'Ошибок нет'))+d.r.map((r,i)=>row('Группа '+(i+1)+' · '+f(d.c[i]/1000,3)+' В',f(r)+' мОм')).join('')+row('MOS заряда '+yn(d.chg),'MOS разряда '+yn(d.dis))+row('Наработка '+duration(d.run/3600),f(d.through)+' А·ч')+'<p>'+ (model||'JK BMS')+'</p>'
+if(page===2){
+const a=history.slice(-120)
+a[a.length-1]={p}
+const scale=Math.max(100,Math.ceil(Math.max(...a.map(x=>Math.abs(x.p)))/10)*10)
+const y=w=>100-w*81/scale
+const pts=a.map((x,i)=>(665-(a.length-1-i)*4.5)+','+y(x.p)).join(' ')
+const label=w=>(w<0?'−':w>0?'+':'')+f(Math.abs(w),Math.abs(w)<100&&w!==0?1:0)+' Вт'
+const grid=[scale,scale/2,0,-scale/2,-scale].map(w=>`<path stroke="${w?'#254355':'#517086'}" d="M118 ${y(w)}H670"/><text x="106" y="${y(w)}" dy=".34em" text-anchor="end" fill="#aec5d3">${w?label(w):'0'}</text>`).join('')
+html=row('Мощность DC · последние 120 точек','Пик '+Math.round(peak)+' Вт')+`<svg id="plot" viewBox="0 0 800 200" role="img" aria-label="Текущая мощность ${label(p)}" font-size="17" font-weight="500">${grid}<polyline points="${pts}" fill="none" stroke="#ffc04b" stroke-width="3" stroke-linejoin="round"/><g transform="translate(665 ${y(p)})"><path stroke="#ffc04b" stroke-width="2" d="M0 0H15"/><circle r="5" fill="#ffc04b" stroke="#071622" stroke-width="2"/><rect x="13" y="-17" width="121" height="34" rx="8" fill="#ffc04b"/><text x="73.5" y="0" dy=".34em" text-anchor="middle" font-size="19" font-weight="700" fill="#081523">${label(p)}</text></g></svg>`+row('Получено '+f(plus,2)+' Вт·ч','Отдано '+f(minus,2)+' Вт·ч')+'<small>За сеанс · выше нуля заряд, ниже — разряд</small>'}
+
+}
+$('view').innerHTML=html;if(page===1&&data)vbPath(voltBalance(data));chargeWave()}
+function panel(){$('dialog').showModal();if(mode==='demo')scan();else $('msg').textContent='Подключено · '+model}
+function closePanel(){if(mode==='live')$('dialog').close();else demo()}
+function scan(){reset();mode='scan';$('devices').replaceChildren();$('msg').textContent='Проверка Bluetooth…';antenna();draw();send('scan')}
+function error(s){send('stop');mode='error';reset();draw();antenna();$('msg').textContent=s;if(!$('dialog').open)$('dialog').showModal()}
+let rssi=0,seen=0
+function antenna(){
+ const live=mode==='live',n=live&&Date.now()-seen<6500?rssi:0
+ const level=!n?0:n>=-60?4:n>=-70?3:n>=-80?2:1
+ const b=$('connect'),label=mode==='demo'?'ДЕМО':live?(n?n+' dBm':'JK BMS'):mode==='error'?'Нет связи':mode==='wait'?'Связь…':'Поиск…'
+ const color=!level?'#7f98ae':level===1?'#ff8268':level===2?'#ffc04b':'#24efd1'
+ b.title='Bluetooth · '+(live?'JK BMS · ':'')+label+(live&&!n?' · уровень сигнала недоступен':'')
+ b.setAttribute('aria-label',b.title)
+ b.innerHTML='<svg viewBox="0 0 18 26" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.2"><path d="M3 6L15 18 8 24V2L15 8 3 20"/></svg>'+label+'<svg viewBox="0 0 28 24">'+[0,1,2,3].map(i=>'<rect x="'+(1+i*7)+'" y="'+(17-i*5)+'" width="5" height="'+(6+i*5)+'" rx="1.2" fill="'+(i<level?color:'#436074')+'"/>').join('')+'</svg>'
+}
+function receive(type,x){
+if(type==='signal'){rssi=x;seen=Date.now();antenna();return}
+if(type==='found'&&mode==='scan'){if($(x[0]))return;let b=document.createElement('button');b.id=x[0];b.textContent=x[1]+' · '+x[2]+' dBm · '+x[0].slice(-4);b.onclick=()=>{mode='wait';wait=Date.now();$('devices').replaceChildren();$('msg').textContent='Подключение к '+x[1]+'…';send(x[0])};$('devices').append(b)}
+if(type==='msg'&&mode==='scan')$('msg').textContent=x
+if(type==='error'&&mode!=='demo')error(x)
+if(type==='bytes'&&['live','wait'].includes(mode))feed(x)}
+function feed(x){
+buf.push(...x)
+while(buf.length>=4){
+if(buf[0]!==85||buf[1]!==170||buf[2]!==235||buf[3]!==144){buf.shift();continue}
+if(buf.length<300)return
+if((buf.slice(0,299).reduce((a,b)=>a+b,0)&255)!==buf[299]){buf.shift();continue}
+let a=buf.splice(0,300)
+if(a[4]===3)model=String.fromCharCode(...a.slice(6,22)).replace(/[^a-zA-Z0-9._-]/g,'')
+if(a[4]!==2)continue
+let z=new DataView(Uint8Array.from(a).buffer),u=k=>z.getUint16(k,true),c=[],r=[]
+for(let k=0;k<32&&u(6+k*2)>500&&u(6+k*2)<5500;k++)c.push(u(6+k*2))
+if(!c.length)continue
+for(let o of [32,0]){
+let U=k=>z.getUint32(k+o,true),I=k=>z.getInt16(k+o,true),v=U(118)/1000,i=z.getInt32(126+o,true)/1000,s=a[141+o],cap=U(146)/1000,left=U(142)/1000
+if(Math.abs(v-c.reduce((a,b)=>a+b,0)/1000)>Math.max(.3,v*.03)||s>100||cap<=0||cap>10000||left>cap*1.1||Math.abs(i)>2000)continue
+r=c.map((_,j)=>u(64+o/2+j*2))
+if(mode==='wait'){mode='live';$('dialog').close();antenna();go(0)}
+sample({v,i,s,cap,left,c,r,temp:[I(130)/10,I(132)/10,I(o?112:134)/10],cycles:U(150),bal:a[140+o],ba:I(138)/1000,err:o?U(134):u(136),chg:a[166+o],dis:a[167+o],run:U(162),through:U(154)/1000});break
+}}}
+antenna();go(1);fake()
+setInterval(()=>{if(mode==='live'&&rssi&&Date.now()-seen>=6500){rssi=0;antenna()}if(mode==='demo')fake();if(mode==='live'&&Date.now()-last>8000)error('Данные перестали поступать');if(mode==='wait'&&Date.now()-wait>16000)error('Нет корректных пакетов JK02. Проверь соединение и версию платы.')},1000)
+document.onkeydown=e=>{if(!$('dialog').open&&e.target.tagName!=='INPUT'&&['ArrowRight','ArrowLeft'].includes(e.key))go((page+(e.key==='ArrowRight'?1:3))%4)}
+$('dialog').oncancel=e=>{e.preventDefault();closePanel()}
+</script>
