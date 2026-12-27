@@ -1,0 +1,142 @@
+:root{
+  --content:1196px;
+  --bg:#030c15; --card:#0c2030; --bar:#081523; --line:#294051;
+  --text:#f5faff; --muted:#a5bccb;
+  --charge:#26f6d5; --discharge:#ffc04b; --danger:#ff7a73;
+  --filling:#51baff;
+  --plot-charge:#12a894; --plot-discharge:#c98500;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;color:var(--text);background:radial-gradient(ellipse at 50% 30%,#092031,var(--bg) 77%) fixed;font:500 16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;background:#123044;min-height:44px;padding:0 16px}
+:focus-visible{outline:2px solid var(--charge);outline-offset:2px}
+small{color:var(--muted);font-size:14px}
+.logo{margin:0;font-size:26px;font-weight:900;font-style:italic;letter-spacing:-.02em}
+.logo em{color:var(--charge)}
+
+.login{min-height:100dvh;max-width:340px;margin:auto;padding:24px;display:grid;align-content:center;gap:12px}
+.login img,.login .logo{justify-self:center}
+.login .logo{margin-bottom:16px}
+.login input{height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.login button{background:var(--charge);color:#04232a;font-weight:700;height:48px}
+
+.loginError{margin:0;min-height:1.45em;color:var(--danger)}
+.empty{padding:40px 0;text-align:center;color:var(--muted)}
+
+.mock{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:center;padding:8px 12px;background:#2b2410;color:#ffdc95;font-size:14px}
+.mock div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.mock button{min-height:36px;padding:0 11px;background:#43381a;border-radius:8px}
+.mock button[aria-pressed=true]{background:#ffdc95;color:#2b2410;font-weight:650}
+
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;height:68px;padding:0 20px;background:var(--bar);border-bottom:1px solid var(--line)}
+.link{display:flex;align-items:center;gap:8px;font-size:15px}
+.link:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--charge)}
+.link.lost{color:var(--danger)}
+.link.lost:before{background:none;border:2px solid var(--danger)}
+.alert{margin:14px 16px 0;padding:12px 16px;border-radius:12px;background:#33201f;border:1px solid #7b4240;color:#ffd0cc}
+/* Ошибка BMS: жёлтый Check Engine, как в Volt */
+.fault{flex:0 1 560px;min-width:0;height:52px;padding:0 16px;border-radius:12px;border:1px solid #8a6a1e;display:flex;align-items:center;justify-content:center;gap:14px;background:#2b2410;color:#ffbf38;font-size:18px;line-height:1.15;font-weight:650}
+.fault span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.stale .fault{opacity:.55}
+.lamp{width:52px;flex:none;filter:drop-shadow(0 0 4px #ffb52055)}
+.stale .card{opacity:.55}
+
+main{padding:16px 16px calc(92px + env(safe-area-inset-bottom));max-width:calc(var(--content) + 44px);margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h2{margin:0 0 16px;font-size:18px}
+main .card{display:none}
+main .card.open{display:block}
+nav{position:fixed;inset:auto 0 0;display:flex;background:var(--bar);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;height:68px;border-radius:0;background:none;color:var(--muted);font-size:13px;border-top:3px solid transparent}
+nav button[aria-current=page]{color:var(--charge);border-color:var(--charge);background:#0c2633}
+nav svg{display:block;margin:0 auto 4px;width:24px}
+
+.ring{--size:min(68vw,270px);width:var(--size);height:var(--size);margin:4px auto 20px;position:relative;display:grid;place-content:center;text-align:center;border-radius:50%}
+.ring:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--tone) 0 var(--pct),var(--filling) var(--pct) var(--sweep),#1b3a4c 0);-webkit-mask:radial-gradient(closest-side,transparent 86%,#000 87%),repeating-conic-gradient(#000 0 4.7deg,transparent 4.8deg 6deg);-webkit-mask-composite:source-in;mask:radial-gradient(closest-side,transparent 86%,#000 87%) intersect,repeating-conic-gradient(#000 0 4.7deg,transparent 4.8deg 6deg)}
+.ring{--sweep:var(--pct)}
+.ring b{font-size:64px;line-height:1.05;letter-spacing:-.04em}
+.ring .eta{font-size:21px;font-weight:650;line-height:1.3}
+/* Заряд: синяя дорожка бежит от текущего процента до полного круга */
+@property --sweep{syntax:"<percentage>";inherits:true;initial-value:0%}
+@keyframes sweep{0%,8%{--sweep:var(--pct)}76%,90%{--sweep:100%}90.1%,100%{--sweep:var(--pct)}}
+.ring.filling{--sweep:100%;animation:sweep 2.4s linear var(--phase) infinite}
+.flow{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:18px;color:var(--tone);font-size:18px}
+.flow svg{width:30px}
+.flow strong{font-size:36px;line-height:1.1;color:var(--text)}
+.row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid #213c4c}
+.row span{color:var(--muted)}
+.row b{font-weight:650;text-align:right;text-wrap:balance}
+.track{height:12px;border-radius:4px;overflow:hidden;background:linear-gradient(90deg,#1b3a4c 69.2%,#5d4c22 69.2% 84.6%,#6b3038 84.6%)}
+.track i{display:block;height:100%;background:linear-gradient(90deg,var(--charge) 69.2%,var(--discharge) 69.2% 84.6%,var(--danger) 84.6%)}
+.scale{position:relative;height:22px;font-size:13px;color:var(--muted)}
+.scale span{position:absolute;transform:translateX(-100%)}
+.scale span:first-child{transform:none}
+
+.status{display:flex;align-items:center;gap:16px}
+.cooling{color:var(--charge);line-height:0;filter:drop-shadow(0 0 3px #20eacf70)}
+.cooling svg{width:28px;height:28px;animation:spin 2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.cooling svg{animation:none}}
+
+.transfer{position:relative;height:30px;margin-top:-6px}
+.transfer svg{width:100%;height:100%;display:block}
+.transfer path{fill:none;stroke:#ffda45;stroke-width:3;stroke-linecap:round;stroke-dasharray:3 7;animation:flow .65s linear var(--phase) infinite}
+.transfer i{position:absolute;bottom:0;margin-left:-6px;border:6px solid transparent;border-top:8px solid #ffda45;border-bottom:0}
+@keyframes flow{to{stroke-dashoffset:-10}}
+.route{margin:0 0 14px;min-height:1.45em;text-align:center;color:#ffda45}
+.banks{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin:0 0 10px}
+.banks>div{--c:var(--charge);--fill:#0b8f80;padding:0 3px}
+.banks .gives{--c:#ff8373;--fill:#a8483b}
+.banks .takes{--c:#52ee98;--fill:#23804f}
+.jar{position:relative;width:min(100%,64px);aspect-ratio:.74;margin:12px auto 8px;border:3px solid var(--c);border-radius:10px;display:grid;place-items:center}
+.jar:before{content:"";position:absolute;top:-10px;width:40%;height:7px;border-radius:3px 3px 0 0;background:var(--c)}
+.jar i{position:absolute;inset:auto 0 0;height:var(--soc);background:var(--fill);border-radius:0 0 6px 6px}
+.jar b{position:relative;z-index:1;font-size:18px;text-shadow:0 1px 3px #03131e}
+/* Заряд: ячейки наполняются доверху */
+@keyframes rise{0%,8%{height:0;opacity:1}76%,86%{height:calc(100% - var(--soc));opacity:1}100%{height:calc(100% - var(--soc));opacity:0}}
+.banks.filling .jar:after{content:"";position:absolute;inset:auto 0 var(--soc);height:calc(100% - var(--soc));background:var(--filling);border-radius:6px 6px 0 0;animation:rise 2.4s ease-in-out var(--phase) infinite}
+/* Нет связи: старые данные не оживляем */
+.stale .ring.filling{--sweep:var(--pct);animation:none}
+.stale .banks.filling .jar:after{display:none}
+.stale .transfer path{animation:none}
+@media(prefers-reduced-motion:reduce){.ring.filling,.transfer path,.banks.filling .jar:after{animation:none}}
+.banks b.v{font-size:15px;white-space:nowrap}
+.banks small{display:block;font-size:13px;white-space:nowrap}
+
+.plot{position:relative;touch-action:pan-y}
+.plot svg{display:block;width:100%}
+.plot text{fill:var(--muted);font-size:13px}
+.tip{position:absolute;top:0;pointer-events:none;background:#173448;border:1px solid #3c5b6d;border-radius:8px;padding:6px 10px;font-size:14px;white-space:nowrap}
+.legend{display:flex;gap:18px;font-size:14px;color:var(--muted);margin-bottom:8px}
+.legend span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;background:var(--c)}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--charge);padding:10px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+.scroll{max-height:280px;overflow:auto}
+td,th{text-align:right;padding:7px 4px;border-top:1px solid #213c4c;font-weight:500}
+td:first-child,th:first-child{text-align:left}
+
+@media(min-width:900px){
+  /* средняя колонка шапки совпадает с шириной блоков в main */
+  header{display:grid;grid-template-columns:1fr minmax(0,var(--content)) 1fr}
+  .status{grid-column:3;justify-self:end}
+  main{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:22px}
+  main .card{display:block}
+  #stats{grid-column:1/-1}
+  .alert{max-width:var(--content);margin:18px auto 0}
+  nav{display:none}
+}
+@media(max-width:600px){
+  header{gap:10px;padding:0 14px}
+  .status{gap:10px}
+  .fault{flex:1;padding:0 8px;gap:8px;font-size:14px}
+  .fault .lamp{width:34px}
+  /* рядом с ошибкой от «На связи» остаётся зелёная точка; «Нет связи» не прячем */
+  .fault:not([hidden])+.status .link:not(.lost) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+/* по бокам остаётся место логотипу и статусу, поэтому панель в шапке ровно над блоками */
+@media(min-width:1200px){
+  :root{--content:min(1196px,100vw - 376px)}
+}
